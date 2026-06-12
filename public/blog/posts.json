@@ -1,12 +1,12 @@
 [
   {
-    "slug": "detecting-sycophancy",
-    "file": "detecting-sycophancy/post.md",
-    "title": "Can We Detect Sycophancy Before a Model Even Speaks?",
-    "date": "2026-05-19",
-    "tags": ["LLMs", "Alignment", "Mechanistic Interpretability"],
-    "epistemicStatus": "Course project with honest null-ish results and one genuinely interesting signal. We found something, but it is modest, and we are saying so clearly.",
-    "excerpt": "We adapted SYCON-Bench into a true multi-turn pressure benchmark with monotonically escalating disagreement, ran five open-weight LLMs through it, and asked whether hidden states at T0 already predict which questions a model will cave on. Zero-shot cosine similarity hits AUC 0.596–0.636. Linear probes fail entirely. The pre-flip signal is real, modest, and nonlinearly encoded. Paper submitted to EMNLP 2026."
+    "slug": "steering-arena",
+    "file": "steering-arena/post.md",
+    "title": "I built a public arena where people attack a \"pro-human\" steering direction",
+    "date": "2026-06-11",
+    "tags": ["Alignment", "Representation Engineering", "Interpretability", "LLMs"],
+    "epistemicStatus": "Small empirical writeup, $0 budget, all results public. Two hypotheses failed. Human behavior evaluation still pending.",
+    "excerpt": "I extracted a \"pro-human values\" direction from OLMo-3-32B and built a public leaderboard where people try to move the model along or against it. Token-soup beats \"be kind and honest.\" Anti-human pushes transfer across models 80% of the time; pro-human pushes transfer 33% and have negative rank correlation with Llama-70B. Both my explanations for why failed."
   },
   {
     "slug": "scout-refiner-bottleneck",
