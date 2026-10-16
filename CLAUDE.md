@@ -25,10 +25,10 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
     - Touch: 1.5 screens per chapter, with `rest = 0.55` and no snapping.
   - A WebGL fragment shader (`FRAG`) draws one SDF "plate" per chapter (`scene()` / `sceneFaint()` / `dissolveOf()`) and morphs between them using `uA`, `uB` and `uK` (plate a giving way to plate b, k of the way). The script's `stage()` works these out: from the scroll position normally, or from a `jump` when an index numeral is clicked. A jump morphs straight to the plate, without passing the plates in between. Plate V is a canvas drawing (`drawWhisper`) uploaded as a texture. During transitions an SVG filter (`#mold`) is applied to the text.
   - Adding, removing or reordering a chapter means updating the HTML sections, the captions, the index buttons, `N`, and every shader branch that's keyed on the scene number.
-  - Simple view is a still "dry print" for visitors who find the motion too much. The top bar's `#view` button switches it, and `localStorage['view']` remembers the choice.
+  - Simple view is for visitors who find the motion too much, so nothing in it is pinned, moves or blurs. The top bar's `#view` button switches it, and `localStorage['view']` remembers the choice.
     - Until a visitor chooses, it follows `prefers-reduced-motion`. A script in `<head>` sets `html.simple` before first paint, and the main script's `calm` mirrors it.
-    - In it, `uTime` is 0 and `uDry` = 1, so there are no sand, tide lines or rust. `stage()` rounds `k`, so chapters cut instead of morphing, and there's no `#mold` blur or easing.
-    - The canvas redraws only when the plate changes.
+    - It's a book, not the stage. `html.simple` stacks the chapters down a paper page (`#F3F0E8`, the Notes paper). The scroll loop, snapping and canvas are all off (`inBook`).
+    - Each chapter sits beside its plate. `printPlate()` renders each plate once, lazily, through the same shader, as a still tannin-toned cyanotype (`uLook`): brown-black and cream, with a brushed coating edge (`uDeckle`) onto the page's paper (`uPaper`).
   - The loading screen (`#loader`) shows a small proof of Plate VII, the cat (`img/proof.webp`) and the line "Great things take time.".
     - The line appears once EB Garamond has loaded, so it never shows in a fallback font.
     - The screen lifts once the fonts have loaded and the print has drawn, including Plate V's drawing, whose creation stalls the page. On the first page of a visit the line also gets a second on screen.
@@ -56,7 +56,7 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
   - `public/img/share/plate-<n>.jpg`: 1200×630 link-preview cards, captioned. Plate VII, the cat, is the site-wide card.
   - `public/img/icon/*`: the favicon and touch icon, made from Plate I with fattened branches so it reads at 16 px.
   - `public/img/proof.webp`: the homepage loading screen's proof of Plate VII, with little sand and its edge brushed away all round.
-  - It lifts `FRAG`, `drawWhisper` and the captions straight out of `index.html` and patches in off-page modes: no text wash, thickness, amount of sand, and a brushed transparent edge. Then it renders in headless Chrome.
+  - It lifts `FRAG`, `drawWhisper` and the captions straight out of `index.html`, uses the shader's own `uMode` 2 (no text wash), and patches in off-page modes: thickness, amount of sand, and a brushed transparent edge. Then it renders in headless Chrome.
   - Re-run it after changing the shader or the captions: `npm i --no-save playwright-core && node scripts/render-art.cjs`.
   - The caption text in `NotesChrome.jsx` duplicates the homepage's `.captions`.
 - **The plate-to-post link.** Plate IV on the homepage links to `/blog/steering-arena`. Each homepage chapter can carry one link to its write-up.

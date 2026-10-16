@@ -24,7 +24,7 @@ if (captions.length !== 7) throw new Error('expected 7 plate captions in index.h
 let frag = html.match(/const FRAG = `([\s\S]*?)`;/)[1];
 const drawWhisper = html.slice(html.indexOf('function drawWhisper(S){'), html.indexOf('let whTex'));
 
-// Off-page modes: uMode 2 drops the legibility wash for a text column; uThick fattens
+// Off-page modes (uMode 2, the plate alone, is the page's own): uThick fattens
 // the plate's shapes (for small icons); uSand scales the sand wash; uEdge brushes
 // the edge out to transparent, 1 along the bottom so a strip sinks into the paper,
 // 2 all round for the proof.
@@ -33,7 +33,6 @@ const patch = (from, to) => {
   frag = frag.replace(from, to);
 };
 patch('uniform sampler2D uWhisper;', 'uniform sampler2D uWhisper; uniform float uThick; uniform float uSand; uniform float uEdge;');
-patch('float legib = (uMode < 0.5)', 'float legib = (uMode > 1.5) ? 0.0 : (uMode < 0.5)');
 patch('float d = mix(scene(sa, pw), scene(sb, pw), k);', 'float d = mix(scene(sa, pw), scene(sb, pw), k) - uThick;');
 patch('* (1.0 - legib*0.88);', '* (1.0 - legib*0.88) * uSand;');
 patch('gl_FragColor = vec4(outc, 1.0);',
