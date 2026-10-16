@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { PLATES, TopBar, Title, curl, formatDate, remarkCurlQuotes } from './NotesChrome';
 
 const toId = (text) =>
   String(text)
@@ -18,19 +19,16 @@ export const BlogPost = () => {
   const [error, setError] = useState(false);
   const [activeId, setActiveId] = useState('');
 
-  // Solid background — no dot grid; reset title on unmount
-  useEffect(() => {
-    document.body.classList.add('blog-page');
-    return () => {
-      document.body.classList.remove('blog-page');
-      document.title = 'Soham Padia – ML Engineer & Researcher (Northeastern University)';
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', 'Soham Padia is a Master\'s student in AI at Northeastern University. Projects and publications in Machine Learning, NLP, Computer Vision, Reinforcement Learning, and full-stack development.');
-    };
+  // Reset title on unmount
+  useEffect(() => () => {
+    document.title = 'Notes — Soham Padia';
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', 'Research notes by Soham Padia.');
   }, []);
 
   // Load post
   useEffect(() => {
+    window.scrollTo(0, 0);
     async function load() {
       try {
         const res = await fetch(`${import.meta.env.BASE_URL}blog/posts.json`);
@@ -46,7 +44,8 @@ export const BlogPost = () => {
 
         const mdRes = await fetch(`${import.meta.env.BASE_URL}blog/${post.file}`);
         if (!mdRes.ok) throw new Error();
-        setContent(await mdRes.text());
+        // The page renders the title from posts.json, so drop the markdown's own h1
+        setContent((await mdRes.text()).replace(/^\s*#\s[^\n]*\n/, ''));
       } catch {
         setError(true);
       }
@@ -57,7 +56,7 @@ export const BlogPost = () => {
   // Track active heading via IntersectionObserver
   useEffect(() => {
     if (!content) return;
-    const headingEls = document.querySelectorAll('.prose-blog h2, .prose-blog h3');
+    const headingEls = document.querySelectorAll('.n-prose h2[id], .n-prose h3[id]');
     if (!headingEls.length) return;
 
     const observer = new IntersectionObserver(
@@ -84,13 +83,8 @@ export const BlogPost = () => {
       .filter(Boolean);
   }, [content]);
 
-  if (error) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-slate-500">Post not found.</p>
-      </div>
-    );
-  }
+  const plate = PLATES[meta?.plate] ?? PLATES[1];
+  const plateNo = PLATES[meta?.plate] ? meta.plate : 1;
 
   const imageBase = meta
     ? `${import.meta.env.BASE_URL}blog/${meta.file.split('/')[0]}/`
@@ -100,98 +94,90 @@ export const BlogPost = () => {
     img({ src, alt }) {
       const resolved = src?.startsWith('http') ? src : imageBase + src;
       return (
-        <figure className="my-10 text-center">
-          <img src={resolved} alt={alt} className="mx-auto max-w-full" />
-          {alt && (
-            <figcaption className="mt-3 text-sm italic text-slate-400 dark:text-slate-500">
-              {alt}
-            </figcaption>
-          )}
+        <figure>
+          <img src={resolved} alt={alt} loading="lazy" />
+          {alt && <figcaption>{alt}</figcaption>}
         </figure>
       );
     },
-    h2({ children }) {
-      const id = toId(children);
-      return <h2 id={id}>{children}</h2>;
+    // An image on its own line arrives wrapped in <p>; a <figure> can't live inside one
+    p({ node, children }) {
+      const only = node?.children?.length === 1 && node.children[0].tagName === 'img';
+      return only ? <>{children}</> : <p>{children}</p>;
     },
-    h3({ children }) {
-      const id = toId(children);
-      return <h3 id={id}>{children}</h3>;
+    table({ children }) {
+      return <div className="n-table"><table>{children}</table></div>;
+    },
+    // Keep remark-gfm's own id/class (e.g. the sr-only footnotes heading)
+    h2({ node, children, ...props }) {
+      return <h2 {...props} id={props.id ?? toId(children)}>{children}</h2>;
+    },
+    h3({ node, children, ...props }) {
+      return <h3 {...props} id={props.id ?? toId(children)}>{children}</h3>;
     },
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="mx-auto max-w-6xl px-6 pb-32 pt-16">
-        <div className="flex gap-16">
+    <>
+      <div className="n-head">
+        <TopBar onPrint />
+        <figure className="n-plate" aria-hidden="true">
+          <div className="n-plate-img">
+            {meta && <img src={`${import.meta.env.BASE_URL}img/plates/plate-${plateNo}.webp`} alt="" fetchpriority="high" />}
+          </div>
+          {meta && <figcaption className="n-col">Plate {plate.numeral}. {plate.caption}</figcaption>}
+        </figure>
+      </div>
 
-          {/* ── Main content ── */}
-          <div className="min-w-0 w-full max-w-[720px]">
-            <Link
-              to="/blog"
-              className="font-meta mb-12 inline-block text-xs uppercase tracking-widest text-slate-400 transition-colors hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            >
-              ← All posts
-            </Link>
-
-            {meta && (
-              <div className="mb-3 font-meta text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                {meta.date}{meta.tags?.length ? ' · ' + meta.tags.join(' · ') : ''}
-              </div>
+      <main className="n-page">
+        <div className="n-layout">
+          <article className="n-article">
+            {error ? (
+              <p className="n-soft">This note couldn't be loaded. <Link to="/blog">See all notes</Link>.</p>
+            ) : meta && (
+              <>
+                <time className="n-date" dateTime={meta.date}>{formatDate(meta.date)}</time>
+                <h1 className="n-title"><Title text={meta.title} /></h1>
+                <div className="n-prose">
+                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkCurlQuotes]} components={components}>
+                    {content}
+                  </ReactMarkdown>
+                </div>
+              </>
             )}
 
-            {/* Author byline */}
-            <div className="mb-8 flex flex-wrap gap-x-3 gap-y-1 font-meta text-xs text-slate-400 dark:text-slate-500">
-              <a href="mailto:sohampadia10@gmail.com" className="transition-colors hover:text-slate-700 dark:hover:text-slate-300">
-                sohampadia10@gmail.com
-              </a>
-              <span className="select-none">·</span>
-              <a href="mailto:padia.so@northeastern.edu" className="transition-colors hover:text-slate-700 dark:hover:text-slate-300">
-                padia.so@northeastern.edu
-              </a>
-            </div>
+            <footer className="n-foot">
+              <Link to="/blog">← All notes</Link>
+              <span>
+                <a href="mailto:padia.so@northeastern.edu">padia.so@northeastern.edu</a>
+                <span aria-hidden="true"> · </span>
+                <a href="mailto:sohampadia10@gmail.com">sohampadia10@gmail.com</a>
+              </span>
+            </footer>
+          </article>
 
-            <div className="prose-blog">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-                {content}
-              </ReactMarkdown>
-            </div>
-          </div>
-
-          {/* ── Sticky ToC sidebar ── */}
           {headings.length > 0 && (
-            <aside className="hidden xl:block w-52 flex-shrink-0">
-              <div className="sticky top-10">
-                <p className="font-meta mb-3 text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                  Contents
-                </p>
-                <nav className="flex flex-col gap-0.5">
-                  {headings.map(h => (
-                    <a
-                      key={h.id}
-                      href={`#${h.id}`}
-                      onClick={e => {
-                        e.preventDefault();
-                        document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className={[
-                        'block py-0.5 text-sm leading-snug transition-colors',
-                        h.level === 3 ? 'pl-3' : '',
-                        activeId === h.id
-                          ? 'text-slate-900 dark:text-white font-medium'
-                          : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300',
-                      ].join(' ')}
-                    >
-                      {h.text}
-                    </a>
-                  ))}
-                </nav>
-              </div>
+            <aside className="n-toc" aria-label="Contents">
+              <p>Contents</p>
+              <nav>
+                {headings.map(h => (
+                  <a
+                    key={h.id}
+                    href={`#${h.id}`}
+                    className={[h.level === 3 ? 'sub' : '', activeId === h.id ? 'on' : ''].join(' ').trim() || undefined}
+                    onClick={e => {
+                      e.preventDefault();
+                      document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                  >
+                    {curl(h.text)}
+                  </a>
+                ))}
+              </nav>
             </aside>
           )}
-
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 };
