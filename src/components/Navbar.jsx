@@ -84,6 +84,17 @@ export const Navbar = () => {
                 Blog
               </Link>
             </motion.li>
+            <motion.li whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+              <a
+                href="https://sohampadianeu-steering-arena.hf.space/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2 py-1 text-[9px] leading-none uppercase tracking-wide border-2 border-yellow-400 text-yellow-500 dark:text-yellow-300 dark:border-yellow-300 hover:bg-yellow-400/10 transition-colors"
+                style={{ fontFamily: '"Press Start 2P", monospace' }}
+              >
+                🕹 Arena
+              </a>
+            </motion.li>
           </ul>
 
           {/* Right: search + actions */}
