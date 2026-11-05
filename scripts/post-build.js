@@ -4,7 +4,9 @@
 //
 // Each post's copy gets that post's title, description, canonical URL and
 // plate card, because link previews (LinkedIn, Slack, iMessage…) read the
-// HTML as served and never run the app.
+// HTML as served and never run the app. A crossposted note's canonical URL is
+// the original's (posts.json `crosspost.url`), so search engines credit that.
+// A post can bring its own preview image (`image`) instead of its plate's card.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -26,12 +28,14 @@ function withMeta(html, meta) {
   const tags = [
     [/(<title>)[^<]*/, meta.title],
     [/(<meta name="description" content=")[^"]*/, meta.description],
-    [/(<link rel="canonical" href=")[^"]*/, meta.url],
+    [/(<link rel="canonical" href=")[^"]*/, meta.canonical ?? meta.url],
     [/(<meta property="og:type" content=")[^"]*/, 'article'],
     [/(<meta property="og:url" content=")[^"]*/, meta.url],
     [/(<meta property="og:title" content=")[^"]*/, meta.title],
     [/(<meta property="og:description" content=")[^"]*/, meta.description],
     [/(<meta property="og:image" content=")[^"]*/, meta.image],
+    [/(<meta property="og:image:width" content=")[^"]*/, String(meta.width)],
+    [/(<meta property="og:image:height" content=")[^"]*/, String(meta.height)],
     [/(<meta property="og:image:alt" content=")[^"]*/, meta.imageAlt],
     [/(<meta name="twitter:title" content=")[^"]*/, meta.title],
     [/(<meta name="twitter:description" content=")[^"]*/, meta.description],
@@ -62,8 +66,11 @@ for (const post of posts) {
     title: `${post.title} — Soham Padia`,
     description: post.excerpt,
     url: `${SITE}/blog/${post.slug}/`,
-    image: `${SITE}/img/share/plate-${plate}.jpg`,
-    imageAlt: `${captions[plate - 1] ?? `Plate ${plate}.`} Printed in cyanotype.`,
+    canonical: post.crosspost?.url,
+    image: post.image ? `${SITE}/blog/${post.image.file}` : `${SITE}/img/share/plate-${plate}.jpg`,
+    width: post.image?.width ?? 1200,
+    height: post.image?.height ?? 630,
+    imageAlt: post.image?.alt ?? `${captions[plate - 1] ?? `Plate ${plate}.`} Printed in cyanotype.`,
   }));
 }
 

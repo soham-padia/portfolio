@@ -60,6 +60,14 @@ a:hover{ text-decoration-color:currentColor; }
   font-style:italic; font-size:.86em; color:var(--ink-faint);
 }
 
+/* A post's own cover image (posts.json `image`): whole and uncropped, at the strip's
+   height. Where there's room, the top bar sits on the paper beside it. */
+.n-cover{ margin:0; height:clamp(210px, 29.4vw, 460px); display:flex; justify-content:center; padding:0 var(--gutter); }
+.n-cover img{ display:block; height:100%; width:auto; max-width:100%; object-fit:contain; }
+@media (min-width: 1100px){
+  .n-head-cover .n-top{ position:absolute; z-index:1; top:0; left:0; right:0; }
+}
+
 /* Columns */
 .n-page{ padding:0 var(--gutter) 5rem; }
 .n-col, .n-article{ max-width:var(--measure); margin-left:auto; margin-right:auto; }
@@ -73,6 +81,7 @@ a:hover{ text-decoration-color:currentColor; }
   text-wrap:balance;
 }
 .n-date{ display:block; margin:2.6rem 0 .5rem; color:var(--ink-soft); font-size:.9em; }
+.n-date a{ text-decoration-color:var(--ink-faint); }
 
 /* Index: title, date and one line each */
 .n-index{ padding-top:clamp(3.5rem, 11vh, 7rem); }
@@ -84,7 +93,8 @@ a:hover{ text-decoration-color:currentColor; }
 .n-list h2 a:hover{ text-decoration-color:currentColor; }
 .n-list p{ margin:0; color:var(--ink-soft); text-wrap:pretty; }
 
-/* Prose */
+/* Prose. Long unbroken strings (token prefixes) wrap rather than overflow. */
+.n-prose{ overflow-wrap:break-word; }
 .n-prose > :first-child{ margin-top:0; }
 .n-prose p{ margin:0 0 1.05em; text-wrap:pretty; }
 .n-prose h2{ font-weight:500; font-size:1.5em; line-height:1.2; margin:2.1em 0 .6em; text-wrap:balance; scroll-margin-top:1.5rem; }
@@ -106,7 +116,14 @@ a:hover{ text-decoration-color:currentColor; }
 .n-prose figure{ margin:2em 0; text-align:center; }
 /* multiply lets white plot backgrounds take on the paper */
 .n-prose figure img{ max-width:100%; height:auto; mix-blend-mode:multiply; }
+.n-prose figure a{ cursor:zoom-in; }
 .n-prose figcaption{ margin-top:.6em; font-size:.86em; font-style:italic; color:var(--ink-soft); }
+/* Collapsible sections, e.g. a spoiler to read after guessing */
+.n-prose details{ margin:1.4em 0; padding:.1em 0 .1em 1.1em; border-left:2px solid var(--rule); }
+.n-prose summary{ cursor:pointer; color:var(--ink-soft); }
+.n-prose summary strong{ font-weight:500; }
+.n-prose details[open] > summary{ margin-bottom:.7em; }
+.n-prose details > :last-child{ margin-bottom:.2em; }
 .n-prose [data-footnotes]{ margin-top:3em; padding-top:1em; border-top:1px solid var(--rule); font-size:.86em; color:var(--ink-soft); }
 .n-prose sup{ line-height:0; }
 .n-prose sup a{ text-decoration:none; padding:0 .1em; }

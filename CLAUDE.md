@@ -24,11 +24,13 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
     - Trackpad or mouse, `(hover:hover) and (pointer:fine)`: one screen per chapter and `rest = 0`. The page snaps to `.snap` markers, which `layout()` puts at every chapter.
     - Touch: 1.5 screens per chapter, with `rest = 0.55` and no snapping.
   - A WebGL fragment shader (`FRAG`) draws one SDF "plate" per chapter (`scene()` / `sceneFaint()` / `dissolveOf()`) and morphs between them using `uA`, `uB` and `uK` (plate a giving way to plate b, k of the way). The script's `stage()` works these out: from the scroll position normally, or from a `jump` when an index numeral is clicked. A jump morphs straight to the plate, without passing the plates in between. Plate V is a canvas drawing (`drawWhisper`) uploaded as a texture. During transitions an SVG filter (`#mold`) is applied to the text.
+  - On phones the text sits below the plate. `fitText()` lifts any chapter too tall for the room above the captions, so it never runs over them.
   - Adding, removing or reordering a chapter means updating the HTML sections, the captions, the index buttons, `N`, and every shader branch that's keyed on the scene number.
   - Simple view is for visitors who find the motion too much, so nothing in it is pinned, moves or blurs. The top bar's `#view` button switches it, and `localStorage['view']` remembers the choice.
     - Until a visitor chooses, it follows `prefers-reduced-motion`. A script in `<head>` sets `html.simple` before first paint, and the main script's `calm` mirrors it.
     - It's a book, not the stage. `html.simple` stacks the chapters down a paper page (`#F3F0E8`, the Notes paper). The scroll loop, snapping and canvas are all off (`inBook`).
     - Each chapter sits beside its plate. `printPlate()` renders each plate once, lazily, through the same shader, as a still tannin-toned cyanotype (`uLook`): brown-black and cream, with a brushed coating edge (`uDeckle`) onto the page's paper (`uPaper`).
+  - The top bar's left end holds the view switch (`#view`), with the name beside it. On phones the name sits under the switch.
   - The loading screen (`#loader`) shows a small proof of Plate VII, the cat (`img/proof.webp`) and the line "Great things take time.".
     - The line appears once EB Garamond has loaded, so it never shows in a fallback font.
     - The screen lifts once the fonts have loaded and the print has drawn, including Plate V's drawing, whose creation stalls the page. On the first page of a visit the line also gets a second on screen.
@@ -39,6 +41,12 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
   - Styling is plain CSS in `src/components/blog/notes.css`, and the pages are light only. Tailwind and `src/index.css` aren't loaded.
   - The type and ink come from the homepage: EB Garamond, with the paper and ink of its note-sheet dialog.
   - `NotesChrome.jsx` holds the top bar (a copy of the homepage's), the plate captions, date formatting and quote curling. `remarkCurlQuotes` curls quotes in prose and leaves code alone.
+- **`public/lab/<name>/index.html`: interactive lab pages.** These are standalone static pages (inline CSS and JS) that Vite copies as is, outside React.
+  - `glu-gates/` is the GLU Gate Lab, an explorer of the 22 feed-forward gates of the stairs study, ported from a Claude artifact.
+  - Its gate maths and study numbers are the artifact's own. Its type, paper, ink and cyanotype chart colours are the site's, light only like Notes.
+  - The Notes post `glu-gate-lab` introduces it.
+- **`public/talk/index.html`: "Talk to me about".** A static page listing things Soham loves talking about. To add a topic, copy one of its `<li>`s. Its "write anonymously" link goes to `/#write`, which opens the homepage's note form.
+- **The top bar's links (Notes, Lab, Email, GitHub, LinkedIn, Talk to me about…) live in four copies:** `index.html`, `NotesChrome.jsx`, each lab page and the talk page. Change them all together.
 - **Unused old homepage code.** The other components in `src/components/` (Hero, Projects, Navbar, AIAssistant, …) belong to the previous React homepage and are no longer mounted. So are `src/index.css`, the `public/*.json` files those components fetched, and `policy.md` / `research.md` / `resume.md`.
 
 ### Notes content
@@ -49,6 +57,11 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
   - `summary`: the one line shown in the list.
   - `plate`: 1–7, which homepage plate heads the post. It defaults to 1.
   - `tags` and `epistemicStatus` are kept in the file but not rendered.
+  - `crosspost`: `{ site, url }`, for a note first published elsewhere. The page shows "Also on <site>" by the date, and the pre-rendered page's canonical URL points to the original.
+  - `straightQuotes`: `true` turns quote curling off for a post with literal strings to copy, such as token prefixes.
+  - `image`: `{ file, width, height, alt }`, the post's own picture, with `file` relative to `public/blog/`. The page shows it whole at the top, in place of the plate's strip, and it replaces the plate's card as the link preview.
+- **Collapsible sections.** LessWrong's markdown export writes them as a paragraph starting `+++ Title`, the content, then a paragraph of just `+++`. `remarkCollapsibles` turns these into `<details>`, so a LessWrong post can be pasted in as is.
+- **Figures.** Each image opens full size when clicked. Its alt text doubles as the caption.
 - **Titles.** The post page renders the title from `posts.json` and strips the markdown's leading `# ` line, so keep the two in sync.
 - **Publishing.** A post only goes live once it has an entry in `posts.json`. `BlogPost` redirects unknown slugs to `/blog`, and `post-build.js` creates a route directory only for slugs listed there.
 - **Images rendered from the homepage shader.** `scripts/render-art.cjs` renders every image that comes from the shader:
@@ -59,7 +72,7 @@ The site is a two-page Vite build (`build.rollupOptions.input` in `vite.config.j
   - It lifts `FRAG`, `drawWhisper` and the captions straight out of `index.html`, uses the shader's own `uMode` 2 (no text wash), and patches in off-page modes: thickness, amount of sand, and a brushed transparent edge. Then it renders in headless Chrome.
   - Re-run it after changing the shader or the captions: `npm i --no-save playwright-core && node scripts/render-art.cjs`.
   - The caption text in `NotesChrome.jsx` duplicates the homepage's `.captions`.
-- **The plate-to-post link.** Plate IV on the homepage links to `/blog/steering-arena`. Each homepage chapter can carry one link to its write-up.
+- **The plate-to-post links.** Plate IV links to `/blog/steering-arena` and Plate V to `/blog/model-whisperers`. Each homepage chapter can carry one link to its write-up.
 - **`Blog/`.** The `Blog/` directory at the repo root mirrors `public/blog/`, but the build doesn't read it. Avoid creating a lowercase `blog/` directory at the root: macOS is case-insensitive, so it would collide with `Blog/`.
 - **Sitemap.** `public/sitemap.xml` is maintained by hand.
 

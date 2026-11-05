@@ -34,20 +34,45 @@ export const remarkCurlQuotes = () => (tree) => {
   walk(tree);
 };
 
+// remark plugin: LessWrong's collapsible sections, as its markdown export writes them.
+// A paragraph opening "+++ Title", then the content, then a paragraph of just "+++",
+// becomes <details><summary>Title</summary>content</details>.
+const isFence = (n) => n.type === 'paragraph' && n.children.length === 1
+  && n.children[0].type === 'text' && n.children[0].value.trim() === '+++';
+export const remarkCollapsibles = () => (tree) => {
+  const out = [];
+  for (let i = 0; i < tree.children.length; i++) {
+    const node = tree.children[i], first = node.children?.[0];
+    const end = node.type === 'paragraph' && first?.type === 'text' && first.value.startsWith('+++')
+      ? tree.children.findIndex((n, j) => j > i && isFence(n)) : -1;
+    if (end < 0) { out.push(node); continue; }
+    first.value = first.value.replace(/^\+\+\+\s*/, '');
+    if (!first.value) node.children.shift();
+    out.push({ type: 'collapsible', data: { hName: 'details' }, children: [
+      { type: 'paragraph', data: { hName: 'summary' }, children: node.children },
+      ...tree.children.slice(i + 1, end),
+    ] });
+    i = end;
+  }
+  tree.children = out;
+};
+
 // A title with curled quotes that never breaks inside a hyphenated word ("pro-human")
 export const Title = ({ text }) =>
   curl(text).split(/(\S+-\S+)/).map((part, i) =>
     i % 2 ? <span key={i} className="nowrap">{part}</span> : part);
 
-// Same bar as the homepage. Plain <a> for "/", which is outside this app.
+// Same bar as the homepage. Plain <a> for "/", the lab and the talk page, which are outside this app.
 export const TopBar = ({ onPrint = false, current }) => (
   <header className={onPrint ? 'n-top on-print' : 'n-top'}>
     <a className="name" href="/">Soham Padia</a>
     <span className="n-top-links">
       <Link to="/blog" aria-current={current === 'notes' ? 'page' : undefined}>Notes</Link>
+      <a href="/lab/glu-gates/">Lab</a>
       <a href="mailto:padia.so@northeastern.edu">Email</a>
       <a href="https://github.com/soham-padia">GitHub</a>
       <a href="https://linkedin.com/in/soham-padia">LinkedIn</a>
+      <a href="/talk/">Talk to me about…</a>
     </span>
   </header>
 );

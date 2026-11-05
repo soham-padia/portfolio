@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { PLATES, TopBar, Title, curl, formatDate, remarkCurlQuotes } from './NotesChrome';
+import { PLATES, TopBar, Title, curl, formatDate, remarkCollapsibles, remarkCurlQuotes } from './NotesChrome';
 
 const toId = (text) =>
   String(text)
@@ -83,6 +83,8 @@ export const BlogPost = () => {
       .filter(Boolean);
   }, [content]);
 
+  // A post with its own image shows it at the top, whole, in place of its plate's strip
+  const cover = meta?.image;
   const plate = PLATES[meta?.plate] ?? PLATES[1];
   const plateNo = PLATES[meta?.plate] ? meta.plate : 1;
 
@@ -90,12 +92,17 @@ export const BlogPost = () => {
     ? `${import.meta.env.BASE_URL}blog/${meta.file.split('/')[0]}/`
     : `${import.meta.env.BASE_URL}blog/`;
 
+  // A post with literal strings to copy (token prefixes, say) sets straightQuotes
+  const quote = meta?.straightQuotes ? (t) => t : curl;
+  const plugins = [remarkGfm, ...(meta?.straightQuotes ? [] : [remarkCurlQuotes]), remarkCollapsibles];
+
   const components = {
+    // Figures open full size, for the dense ones
     img({ src, alt }) {
       const resolved = src?.startsWith('http') ? src : imageBase + src;
       return (
         <figure>
-          <img src={resolved} alt={alt} loading="lazy" />
+          <a href={resolved} target="_blank" rel="noopener"><img src={resolved} alt={alt} loading="lazy" /></a>
           {alt && <figcaption>{alt}</figcaption>}
         </figure>
       );
@@ -119,15 +126,24 @@ export const BlogPost = () => {
 
   return (
     <>
-      <div className="n-head">
-        <TopBar onPrint />
-        <figure className="n-plate" aria-hidden="true">
-          <div className="n-plate-img">
-            {meta && <img src={`${import.meta.env.BASE_URL}img/plates/plate-${plateNo}.webp`} alt="" fetchpriority="high" />}
-          </div>
-          {meta && <figcaption className="n-col">Plate {plate.numeral}. {plate.caption}</figcaption>}
-        </figure>
-      </div>
+      {cover ? (
+        <div className="n-head n-head-cover">
+          <TopBar />
+          <figure className="n-cover">
+            <img src={`${import.meta.env.BASE_URL}blog/${cover.file}`} alt={cover.alt} width={cover.width} height={cover.height} fetchpriority="high" />
+          </figure>
+        </div>
+      ) : (
+        <div className="n-head">
+          <TopBar onPrint />
+          <figure className="n-plate" aria-hidden="true">
+            <div className="n-plate-img">
+              {meta && <img src={`${import.meta.env.BASE_URL}img/plates/plate-${plateNo}.webp`} alt="" fetchpriority="high" />}
+            </div>
+            {meta && <figcaption className="n-col">Plate {plate.numeral}. {plate.caption}</figcaption>}
+          </figure>
+        </div>
+      )}
 
       <main className="n-page">
         <div className="n-layout">
@@ -136,10 +152,16 @@ export const BlogPost = () => {
               <p className="n-soft">This note couldn't be loaded. <Link to="/blog">See all notes</Link>.</p>
             ) : meta && (
               <>
-                <time className="n-date" dateTime={meta.date}>{formatDate(meta.date)}</time>
+                <p className="n-date">
+                  <time dateTime={meta.date}>{formatDate(meta.date)}</time>
+                  {meta.crosspost && <>
+                    <span aria-hidden="true"> · </span>
+                    Also on <a href={meta.crosspost.url}>{meta.crosspost.site}</a>
+                  </>}
+                </p>
                 <h1 className="n-title"><Title text={meta.title} /></h1>
                 <div className="n-prose">
-                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkCurlQuotes]} components={components}>
+                  <ReactMarkdown remarkPlugins={plugins} components={components}>
                     {content}
                   </ReactMarkdown>
                 </div>
@@ -170,7 +192,7 @@ export const BlogPost = () => {
                       document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
                     }}
                   >
-                    {curl(h.text)}
+                    {quote(h.text)}
                   </a>
                 ))}
               </nav>

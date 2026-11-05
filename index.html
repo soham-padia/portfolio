@@ -126,10 +126,12 @@ a:hover{ text-decoration-color:var(--ink); }
 }
 .top a, .top button{ pointer-events:auto; }
 .top .name{ font-style:italic; white-space:nowrap; }
+/* The view switch keeps the corner; the name fades in beside it after the first chapter */
+.top-start{ display:flex; align-items:baseline; gap:.4rem 1.5rem; }
 .top-links{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.4rem 1.5rem; }
 /* The view switch is a control, so it's italic like the plate index */
 .view{
-  appearance:none; background:none; border:0; padding:0; cursor:pointer;
+  appearance:none; background:none; border:0; padding:0; cursor:pointer; white-space:nowrap;
   font:inherit; font-style:italic; color:var(--ink);
   text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; text-decoration-color:var(--ink-soft);
 }
@@ -209,6 +211,7 @@ dialog.note::backdrop{ background:rgba(6,16,28,.58); backdrop-filter:blur(3px); 
   .small, .cue{ display:none; }
   .top{ left:1.3rem; right:1.3rem; padding-top:calc(env(safe-area-inset-top,0px) + .9rem); font-size:.88em; }
   .top-links{ gap:.3rem 1rem; }
+  .top-start{ flex-direction:column; gap:.15rem; }
   .index{ left:.8rem; }
   .captions{ left:1.3rem; right:1.3rem; max-width:none; bottom:calc(env(safe-area-inset-bottom,0px) + 3.2rem); font-size:.82em; }
 }
@@ -277,15 +280,20 @@ html.simple .loader{ transition-duration:.25s; }
 <div class="print-fallback" id="fallback" aria-hidden="true"></div>
 
 <header class="top">
-  <span class="name" id="topName" style="opacity:0">Soham Padia</span>
+  <span class="top-start">
+    <button type="button" class="view" id="view">Simple view</button>
+    <span class="name" id="topName" style="opacity:0">Soham Padia</span>
+  </span>
   <span class="top-links">
     <a href="/blog">Notes</a>
+    <a href="/lab/glu-gates/">Lab</a>
     <a href="mailto:padia.so@northeastern.edu">Email</a>
     <a href="https://github.com/soham-padia">GitHub</a>
     <a href="https://linkedin.com/in/soham-padia">LinkedIn</a>
-    <button type="button" class="view" id="view">Simple view</button>
+    <a href="/talk/">Talk to me about…</a>
   </span>
 </header>
+
 
 <main class="panel" id="panel">
   <section class="ch" data-i="0" aria-label="Introduction">
@@ -325,6 +333,7 @@ html.simple .loader{ transition-duration:.25s; }
     <p>whisperers finds those strings on purpose. Give it a direction, attention heads, an SAE latent, a LoRA or a function vector, and it searches for a short prefix that pushes the model toward it.</p>
     <p class="specimen"><code>pip install whisperers</code></p>
     <div class="links">
+      <a href="/blog/model-whisperers">Read my write-up</a>
       <a href="https://pypi.org/project/whisperers/">View on PyPI</a>
       <a href="https://sohampadianeu-whisperers-dict.static.hf.space/index.html">Browse the prefixes it found</a>
     </div>
@@ -444,6 +453,19 @@ html.simple .loader{ transition-duration:.25s; }
     }));
     window.scrollTo(0, P + prog * seg);
     target = disp = prog;
+    fitText();
+  }
+
+  // On a phone the text sits under the plate. A chapter too tall for the room above
+  // the captions rises into the plate's space instead of running over them.
+  function fitText(){
+    const phone = window.innerWidth <= 820 && !inBook;
+    const room = Math.min(panel.clientHeight, captionBox.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12);
+    chapters.forEach(el => {
+      el.style.marginTop = '';
+      const over = phone ? el.offsetHeight - room : 0;
+      if (over > 0) el.style.marginTop = -over + 'px';
+    });
   }
 
   // At rest, step back into the middle copy, which looks the same, so the jumps
@@ -469,6 +491,7 @@ html.simple .loader{ transition-duration:.25s; }
   const moldMix = document.getElementById('moldMix');
   const moldGoo = document.getElementById('moldGoo');
   const panel = document.getElementById('panel');
+  const captionBox = document.querySelector('.captions');
   let molding = false, lastM = -1;
 
   function setMold(m){
@@ -588,6 +611,11 @@ html.simple .loader{ transition-duration:.25s; }
   dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; document.getElementById('openNote').focus(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) closeNote(); });
   document.getElementById('openNote').addEventListener('click', openNote);
+
+  // /#write opens the note form (the talk page links here)
+  const writeFromHash = () => { if (location.hash === '#write') { history.replaceState(null, '', location.pathname); openNote(); } };
+  window.addEventListener('hashchange', writeFromHash);
+  writeFromHash();
   document.getElementById('noteCancel').addEventListener('click', closeNote);
   document.getElementById('noteClose').addEventListener('click', closeNote);
   bodyEl.addEventListener('input', () => { countEl.textContent = bodyEl.value.length + ' / 4000'; });
@@ -1451,6 +1479,7 @@ function drawWhisper(S){
   const type = document.fonts
     ? Promise.all(['1em "EB Garamond"', 'italic 1em "EB Garamond"'].map(f => document.fonts.load(f)))
     : Promise.resolve();
+  type.then(fitText, () => {});
   const read = type.then(() => {
     loader.querySelector('p').classList.add('in');
     return new Promise(r => setTimeout(r, seen || calm ? 0 : 1000));
@@ -1472,7 +1501,7 @@ function drawWhisper(S){
   window.addEventListener('scroll', onScroll, { passive:true });
   if ('onscrollend' in window) window.addEventListener('scrollend', recenter);
   else { let idle; window.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(recenter, 200); }, { passive:true }); }
-  window.addEventListener('resize', () => { sizeCanvas(); layout(false); });
+  window.addEventListener('resize', () => { sizeCanvas(); layout(false); fitText(); });
   fine.addEventListener && fine.addEventListener('change', () => layout(true));
   const scheme = window.matchMedia('(prefers-color-scheme: dark)');
   scheme.addEventListener && scheme.addEventListener('change', readPaper);
@@ -1527,6 +1556,7 @@ function drawWhisper(S){
     themeColor.content = on ? '#F3F0E8' : '#122838';
     if (on){
       makePrints();
+      fitText();
       chapters.forEach(el => { el.inert = false; el.removeAttribute('aria-hidden'); el.style.opacity = ''; });
       window.scrollTo(0, 0);
     } else {
