@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Embedded in /research/q-lens/ as a figure. Restyled to the site; behaviour and data are the author's. -->
+<title>What Made This Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the text the model read, with arcs joining the lines that act together; a side panel asks "is something there?". */
+:root {
+  --bg: #F3F0E8; --surface: #F9F7F2; --ink: #1D3344; --ink-2: #4E6575; --ink-3: #6B7E8A;
+  --line: #DCD5C6; --hl: #E4E9EF; --both: #2a78d6; --either: #eb6834; --hi-bg: #1D3344; --hi-fg: #F9F7F2; --null: #C9C1B0;
+  --f-display: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-body: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+html { font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--f-body); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 6px 10px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; }
+h1, h2 { font-family: var(--f-display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1rem; }
+p { margin: 0; }
+.mute { color: var(--ink-3); font-size: 0.85rem; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button { font: 500 0.88rem/1 var(--f-body); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--hi-bg); color: var(--hi-fg); border-color: var(--hi-bg); }
+select { font: 0.92rem var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--null);
+  border-radius: 6px; padding: 8px 10px; max-width: 100%; min-width: 0; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--both); outline-offset: 2px; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.text { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 14px 14px 0; min-width: 0; }
+.text svg { position: absolute; left: 0; top: 0; width: 64px; height: 100%; overflow: visible; pointer-events: none; }
+.rows { margin-left: 64px; display: grid; gap: 2px; }
+.row { display: grid; grid-template-columns: 2.4ch minmax(0, 1fr); gap: 10px; padding: 3px 8px; border-radius: 6px; font: 0.88rem/1.45 var(--f-mono); }
+.row .n { color: var(--ink-3); text-align: right; font-size: 0.75rem; padding-top: 2px; }
+.row .tx { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.row.hl { background: var(--hl); }
+.ghost { background: var(--hi-bg); color: var(--hi-fg); border-radius: 4px; padding: 1px 5px; margin-left: 2px; font-weight: 500; }
+.out { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0 64px; padding: 0 8px; font-size: 0.85rem; color: var(--ink-2); }
+.out b { color: var(--ink); font-family: var(--f-mono); font-weight: 500; }
+
+.side { display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; text-align: left; width: 100%;
+  font: 0.88rem var(--f-body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; cursor: pointer; }
+.pair[aria-pressed="true"] { border-color: var(--ink-2); background: var(--hl); }
+.pair .dot { width: 10px; height: 10px; border-radius: 50%; }
+.pair .kind { grid-column: 2; font-size: 0.78rem; color: var(--ink-3); }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; gap: 3px; font-size: 0.8rem; color: var(--ink-2); }
+.bar .track { height: 10px; border-radius: 5px; background: var(--bg); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 5px; }
+.verdict { font: 600 1.05rem var(--f-display); }
+.check { font-size: 0.85rem; color: var(--ink-2); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+footer { font-size: 0.8rem; color: var(--ink-3); max-width: 95ch; }
+footer a { color: var(--ink-2); }
+.err { color: var(--either); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>The model writes its next word. Which earlier lines made it, together?</h1>
+
+  <div class="controls">
+    <div class="seg" id="cor" role="group" aria-label="Text"></div>
+    <select id="ex" aria-label="Example"></select>
+    <div class="seg" id="blk" role="group" aria-label="Depth in the model"></div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="text" id="text"><svg id="arcs" aria-hidden="true"></svg><div class="rows" id="rows"><p class="mute">Loading…</p></div>
+        <div class="out" id="out"></div></div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h2>Lines that act together</h2>
+        <div id="pairs"></div>
+        <div class="legend"><span><i style="background:var(--both)"></i>needs both</span><span><i style="background:var(--either)"></i>either one is enough</span></div>
+      </div>
+      <div class="panel">
+        <h2>Is something there?</h2>
+        <p class="verdict" id="verdict"></p>
+        <div class="bars" id="bars"></div>
+        <p class="check" id="check"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Goedel-Prover-V2-8B. The lens is the bend (Q) averaged along removing two lines, checked against removing them directly. “Random version”: the same last line after lines from other texts. Proof text from Mathlib (Apache 2.0); prose from FineWeb-Edu (ODC-By). From the Q-lens study by Soham H. Padia (2026) · <a href="https://github.com/soham-padia/q-lens" target="_blank" rel="noopener">code</a></footer>
+</div>
+
+<script>
+(function () {
+  const CORS = [["ML", "Proof"], ["FW", "Prose"]];
+  const BLKS = [["11", "Early"], ["20", "Middle"], ["29", "Late"]];
+  const S = { cor: "ML", k: 5, b: "29", sel: 0 };
+  let D = null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const show = (l) => l.replace(/\n+$/, "");
+  const label = (c, k) => {
+    if (c.file) return c.file.replace(/^Mathlib\//, "").replace(/\.lean$/, "").split("/").slice(-2).join("/");
+    const last = c.lines[c.lines.length - 1].trim().split(/\s+/).slice(0, 5).join(" ");
+    return `${k + 1}. …${last}`;
+  };
+  const top3 = (B) => B.pairs.slice().sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])).slice(0, 3);
+
+  function controls() {
+    $("cor").innerHTML = CORS.map(([c, n]) => `<button type="button" id="cor-${c}" data-c="${c}">${n}</button>`).join("");
+    $("cor").onclick = (e) => { const b = e.target.closest("button"); if (b && b.dataset.c !== S.cor) { S.cor = b.dataset.c; S.k = S.cor === "ML" ? 5 : 8; S.sel = 0; render(); } };
+    $("blk").innerHTML = BLKS.map(([b, n]) => `<button type="button" id="blk-${b}" data-b="${b}">${n}</button>`).join("");
+    $("blk").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.b = b.dataset.b; S.sel = 0; render(); } };
+    $("ex").onchange = (e) => { S.k = +e.target.value; S.sel = 0; render(); };
+    $("pairs").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.sel = +b.dataset.p; paint(); } };
+    new ResizeObserver(() => D && arcs()).observe($("text"));
+  }
+
+  function render() {
+    document.querySelectorAll("#cor button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === S.cor));
+    document.querySelectorAll("#blk button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.b === S.b));
+    const C = D.corpora[S.cor], c = C.contexts[S.k], B = c.B[S.b];
+    $("ex").innerHTML = C.contexts.map((x, k) => `<option value="${k}"${k === S.k ? " selected" : ""}>${esc(label(x, k))}</option>`).join("");
+    const n = c.lines.length;
+    $("rows").innerHTML = c.lines.map((l, i) => `<div class="row" data-i="${i}"><span class="n">${i + 1}</span><span class="tx">${i === 0 ? "…" : ""}${esc(show(l))}${i === n - 1 ? `<span class="ghost">${esc(c.tstar.trim() || "⏎")}</span>` : ""}</span></div>`).join("");
+    const nxt = c.cont.split("\n")[0];
+    $("out").innerHTML = `<span>Model's pick: <b>${esc(c.tstar.trim() || "⏎")}</b> (${Math.round(c.top[0][1] * 100)}%)</span>` +
+      (nxt.trim() ? `<span>The text goes on: <b>${esc(nxt.trim())}</b></span>` : "");
+    const T = top3(B), mx = Math.abs(T[0][2]) || 1;
+    $("pairs").innerHTML = T.map((p, r) => `<button type="button" class="pair" id="pair-${r}" data-p="${r}"><span class="dot" style="background:${p[2] > 0 ? "var(--both)" : "var(--either)"}"></span>` +
+      `<span>Lines ${p[0] + 1} + ${p[1] + 1}</span><span class="kind">${p[2] > 0 ? "needs both" : "either one is enough"} · strength ${Math.round(100 * Math.abs(p[2]) / mx)}</span></button>`).join("");
+    // Is something there?
+    const all = C.contexts.map((x) => x.B[S.b].null).filter((v) => v != null);
+    const beat = all.filter((v) => B.score > v).length;
+    const ref = Math.max(B.score, B.null || 0);
+    $("verdict").textContent = B.null != null ? `${(B.score / B.null).toFixed(1)}× the random version` : "";
+    $("bars").innerHTML = `<div class="bar">This text<div class="track"><div class="fill" style="width:${100 * B.score / ref}%;background:var(--both)"></div></div></div>` +
+      (B.null != null ? `<div class="bar">Random version<div class="track"><div class="fill" style="width:${100 * B.null / ref}%;background:var(--null)"></div></div></div>` : "") +
+      `<p class="mute">Stronger than ${beat} of ${all.length} random versions.</p>`;
+    $("check").textContent = (B.agree && B.sign) ? "✓ Removing the lines directly confirms the top pair." : "✗ Removing the lines directly does not confirm the top pair at this depth.";
+    paint();
+  }
+
+  function paint() {
+    const c = D.corpora[S.cor].contexts[S.k], T = top3(c.B[S.b]), p = T[S.sel];
+    document.querySelectorAll("#pairs .pair").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.p === S.sel));
+    document.querySelectorAll("#rows .row").forEach((r) => r.classList.toggle("hl", +r.dataset.i === p[0] || +r.dataset.i === p[1]));
+    arcs();
+  }
+
+  function arcs() {
+    const c = D.corpora[S.cor].contexts[S.k], T = top3(c.B[S.b]), mx = Math.abs(T[0][2]) || 1;
+    const box = $("text").getBoundingClientRect();
+    const ys = [...document.querySelectorAll("#rows .row")].map((r) => { const b = r.getBoundingClientRect(); return b.top - box.top + Math.min(b.height / 2, 12); });
+    const G = 60;
+    let g = "";
+    T.forEach((p, r) => {
+      if (ys[p[0]] == null || ys[p[1]] == null) return;
+      const y1 = ys[p[0]], y2 = ys[p[1]], w = Math.min(50, 14 + 5 * (p[1] - p[0]));
+      const col = p[2] > 0 ? "var(--both)" : "var(--either)";
+      const sw = 1.5 + 4 * Math.abs(p[2]) / mx, op = r === S.sel ? 1 : 0.35;
+      g += `<path d="M ${G} ${y1} C ${G - w} ${y1}, ${G - w} ${y2}, ${G} ${y2}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" opacity="${op}"/>`;
+      g += `<circle cx="${G}" cy="${y1}" r="3" fill="${col}" opacity="${op}"/><circle cx="${G}" cy="${y2}" r="3" fill="${col}" opacity="${op}"/>`;
+    });
+    $("arcs").innerHTML = g;
+  }
+
+  fetch("maps.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    D = d;
+    try { controls(); render(); }
+    catch (err) { console.error(err); $("rows").innerHTML = '<p class="err">This view could not be drawn. Pick another example.</p>'; }
+  }).catch((err) => { console.error(err); $("rows").innerHTML = '<p class="err">The data did not load. Reload the page.</p>'; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The bend behind a thought — Soham Padia</title>
+<meta name="description" content="Straight-line tools read a model through its slope. The Q-lens reads the bend they leave out, exactly, and shows what shapes the model’s next step.">
+<meta name="author" content="Soham Padia">
+<meta name="theme-color" content="#F3F0E8">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/icon/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon/apple-touch-icon.png">
+<link rel="canonical" href="https://soham-padia.github.io/research/q-lens/">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-11-24">
+<meta property="og:site_name" content="Soham Padia">
+<meta property="og:url" content="https://soham-padia.github.io/research/q-lens/">
+<meta property="og:title" content="The bend behind a thought">
+<meta property="og:description" content="Straight-line tools read a model through its slope. The Q-lens reads the bend they leave out, exactly, and shows what shapes the model’s next step.">
+<meta property="og:image" content="https://soham-padia.github.io/img/share/plate-3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plate III. Faint paths, and one strong direction. Printed in cyanotype.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The bend behind a thought">
+<meta name="twitter:description" content="Straight-line tools read a model through its slope. The Q-lens reads the bend they leave out, exactly, and shows what shapes the model’s next step.">
+<meta name="twitter:image" content="https://soham-padia.github.io/img/share/plate-3.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* "The bend behind a thought": the Q-lens post, built from the author's qlens_post folder (post.md, figures, two interactive pages).
+   The site's paper, ink and Garamond, light only. Colours that carry meaning: the slope J is orange, the bend Q is blue. */
+:root{
+  --paper:#F3F0E8; --surface:#F9F7F2; --ink:#1D3344; --ink-soft:#4E6575; --ink-faint:#6B7E8A; --rule:#DCD5C6;
+  --j:#eb6834; --q:#2a78d6;
+  --serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --col:680px; --gut:1.25rem;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);scroll-padding-top:1.5rem}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:clamp(19px,1rem + .3vw,21px);line-height:1.6;
+  font-variant-numeric:oldstyle-nums;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--ink-faint)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+code{font-family:var(--mono);font-size:.78em;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:.05em .3em;font-variant-numeric:normal}
+
+.site-top{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;padding:1.5rem clamp(1.5rem,4vw,4rem) 0 clamp(1.5rem,6vw,6rem);font-size:.95em}
+.site-top .name{font-style:italic;text-decoration:none}
+.site-links{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}
+@media (max-width:820px){.site-top{padding:.9rem 1.3rem 0;font-size:.88em}.site-links{gap:.3rem 1rem}}
+
+/* one column of about 680px; figures run wider, up to 1000px */
+.page{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:clamp(3rem,9vh,6rem) var(--gut) 5rem}
+.kicker{font-style:italic;color:var(--ink-soft);margin:0 0 .6em}
+h1{font-weight:400;margin:0 0 .4em;font-size:clamp(2.3rem,1.4rem + 3vw,3.5rem);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.sub{font-size:1.18em;line-height:1.45;margin:0 0 1em;color:var(--ink);text-wrap:pretty}
+.byline{margin:0;color:var(--ink-soft)}
+.byline a{white-space:nowrap}
+header{margin-bottom:2.4em}
+
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.9em 0 1em;margin:0 0 2.4em}
+.toc p{margin:0 0 .4em;font-style:italic;color:var(--ink-soft)}
+.toc ol{margin:0;padding:0 0 0 1.4em;font-size:.95em}
+.toc li{margin:.15em 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+
+article > p, article ul{text-wrap:pretty}
+article p{margin:0 0 1em}
+article ul{margin:0 0 1.2em;padding-left:1.2em}
+article li{margin:0 0 .55em}
+article h2{font-weight:500;font-size:1.55em;line-height:1.2;margin:2.2em 0 .7em;text-wrap:balance}
+strong{font-weight:600}
+strong.j{box-shadow:inset 0 -.18em 0 color-mix(in srgb,var(--j) 55%,transparent)}
+strong.q{box-shadow:inset 0 -.18em 0 color-mix(in srgb,var(--q) 55%,transparent)}
+
+.tbl{overflow-x:auto;margin:0 0 1.4em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums;font-size:.95em}
+th,td{text-align:left;padding:.4em .8em .4em 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+thead th{font-weight:500;border-bottom:1.5px solid var(--ink)}
+th.j{color:#B4471A} th.q{color:#1F5FAE}
+
+/* figures: wider than the text, centred on it */
+figure{margin:2em 0 2.2em}
+figure.wide{width:min(1000px,100vw - 2.5rem);margin-left:calc((100% - min(1000px,100vw - 2.5rem)) / 2)}
+figure.img img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+figure.img{width:min(900px,100vw - 2.5rem);margin-left:calc((100% - min(900px,100vw - 2.5rem)) / 2)}
+figcaption{max-width:var(--col);margin:.7em auto 0;color:var(--ink-soft);font-size:.9em;line-height:1.45;text-wrap:pretty}
+figure.live iframe{display:block;width:100%;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
+
+.chart4{font-variant-numeric:lining-nums}
+.chart4 .ct{margin:0 0 .3em;font-weight:500;text-align:center;text-wrap:balance}
+.chart4 .legend{display:flex;justify-content:center;flex-wrap:wrap;gap:.3em 1.3em;font-size:.88em;color:var(--ink-soft);margin:0 0 .4em}
+.chart4 .legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.4em;vertical-align:-.05em}
+.chart4 .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}
+.chart4 .pt{margin:0 0 .2em;font-style:italic;color:var(--ink-soft);font-size:.9em;text-align:center;text-wrap:balance}
+.chart4 svg{display:block;width:100%;height:auto;overflow:visible}
+.chart4 svg text{font-family:var(--serif);fill:var(--ink-soft);font-size:13px}
+.chart4 svg .val{fill:var(--ink);font-size:13.5px}
+.chart4 svg .grp{fill:var(--ink);font-size:15px}
+.chart4 svg .ref{fill:var(--ink);font-style:italic}
+.chart4 .note{max-width:var(--col);margin:.8em auto 0;font-size:.78em;line-height:1.45;color:var(--ink-faint)}
+@media (max-width:700px){.chart4 .panels{grid-template-columns:minmax(0,1fr)}}
+
+.credits{border-top:1px solid var(--rule);margin-top:3em;color:var(--ink-soft);font-size:.92em}
+.credits h2{font-size:1.2em;margin-top:1.4em}
+
+/* wide screens: the text stays centred on the page, the contents stick in the left margin,
+   and figures widen evenly on both sides. --fw is the widest figure that leaves room for the contents (2rem + 200px + 24px
+   on the left); the contents sit 24px clear of a figure of that width, so the two never overlap. */
+@media (min-width:1240px){
+  .page{max-width:none;display:grid;grid-template-columns:minmax(var(--gut),1fr) var(--col) minmax(var(--gut),1fr);padding-left:0;padding-right:0;
+    --fw:max(var(--col),min(1000px,100vw - 512px))}
+  .page > header,.page > article{grid-column:2}
+  .toc{grid-column:1;grid-row:2;justify-self:end;width:200px;margin:0 max(3rem,(var(--fw) - var(--col)) / 2 + 24px) 0 0;align-self:start;position:sticky;top:1.5rem;border:0;padding:0;font-size:.85em}
+  .toc ol{list-style:none;padding:0;border-left:1px solid var(--rule)}
+  .toc li{margin:0}
+  .toc a{display:block;padding:.3em 0 .3em .9em;margin-left:-1px;border-left:2px solid transparent;color:var(--ink-soft);line-height:1.3}
+  .toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--ink)}
+  figure.wide,figure.img{--w:var(--fw);width:var(--w);margin-left:calc((100% - var(--w)) / 2)}
+  figure.img{--w:min(900px,var(--fw))}
+}
+/* phones: interactive figures go edge to edge */
+@media (max-width:700px){
+  figure.live{width:100vw;margin-left:calc((100% - 100vw) / 2)}
+  figure.live figcaption{padding:0 var(--gut)}
+}
+</style>
+</head>
+<body>
+<nav class="site-top" aria-label="Site">
+  <a class="name" href="/">Soham Padia</a>
+  <span class="site-links">
+    <a href="/blog">Notes</a>
+    <a href="/lab/">Lab</a>
+    <a href="mailto:padia.so@northeastern.edu">Email</a>
+    <a href="https://github.com/soham-padia">GitHub</a>
+    <a href="https://linkedin.com/in/soham-padia">LinkedIn</a>
+    <a href="/talk/">Talk to me about…</a>
+  </span>
+</nav>
+<main class="page">
+<header>
+  <p class="kicker">Research · <time datetime="2026-11-24">November 24, 2026</time></p>
+  <h1>The bend behind a thought</h1>
+  <p class="sub">A second-order lens on language models: what a model makes of a concept, and which parts of its context act together, if anything does.</p>
+  <p class="byline">Soham H. Padia · Northeastern University · <a href="https://github.com/soham-padia/q-lens">Code on GitHub</a></p>
+</header>
+<nav class="toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#how-the-q-lens-works">How the Q-lens works</a></li><li><a href="#each-layer-is-nearly-straight-many-layers-together-bend">Each layer is nearly straight. Many layers together bend.</a></li><li><a href="#the-slope-sees-the-country-the-bend-sees-the-answer">The slope sees the country. The bend sees the answer.</a></li><li><a href="#behind-the-models-own-step-which-lines-made-it-together">Behind the model’s own step: which lines made it, together</a></li><li><a href="#isnt-this-just-attention">Isn’t this just attention?</a></li><li><a href="#a-warning-light-for-straight-line-estimates">A warning light for straight-line estimates</a></li><li><a href="#the-bend-has-no-single-home">The bend has no single home</a></li><li><a href="#what-the-q-lens-does-not-do">What the Q-lens does not do</a></li><li><a href="#whats-next">What’s next</a></li><li><a href="#credits">Credits</a></li></ol></nav>
+<article>
+<p>Ask Qwen3.8-27B to finish <em>“Fact: The capital of the country famous for croissants is the city of”</em> and it says <em>Paris</em>. Nobody named France. The model had to think of France on the way.</p>
+<p>Interpretability tools can catch that hidden step. The J-lens of Gurnee et al. (2026) reads a middle layer as a list of words, and “France” shows up there. It can also write: swap the model’s France for China at layer 40, and the answer becomes <em>Beijing</em>.</p>
+<p>The J-lens, attribution patching and gradient-based steering all read a layer the same way, through its <strong class="j">slope</strong>. Each treats the rest of the model, from that layer to the output, as a straight line. Real models are not straight. This post is about the part the straight line leaves out, the <strong class="q">bend</strong>, and what reading it shows. We call that reading the <strong>Q-lens</strong>.</p>
+<p>The Q-lens is not a better way to say what a layer contains. It shows what shapes the model’s next step, and which parts of the model and of the context make it, if anything does. In short:</p>
+<ul><li><strong>Where a straight-line reading holds.</strong> Near the output, adding the bend cuts the straight-line error 7- to 11-fold. Far from the output, neither term predicts what the model does.</li><li><strong>What the model makes of a concept.</strong> Swap France for China. The slope’s top word is “China”, the thing put in. The bend ranks “Beijing”, the answer the model computes from it, in its top four in 65% of capital swaps, against 20% for the slope.</li><li><strong>Which lines of the context act together.</strong> On a theorem prover, the lens ranks which pairs of lines produce the next word jointly as removing them directly does (rank correlation 0.93 and 0.94 at a late layer). It also tells a real text from a scrambled one, which attention scores cannot.</li><li><strong>Which straight-line estimates to distrust.</strong> The size of the bend next to the slope flags wrong attribution-patching estimates (AUC 0.96 to 0.98).</li><li><strong>Where the bend lives: nowhere in particular.</strong> No single layer, attention head or neuron carries most of it.</li></ul>
+<p>The bend is computed exactly, not estimated, and it splits exactly into one piece per layer, head and neuron, and the pieces add back to the whole. It is not a faster stand-in for running the model, and it does not work at every depth. The model’s real output stays the ground truth. We state each limit where it comes up and collect them near the end.</p>
+<p>Everything below can be checked. The code is open (<a href="https://github.com/soham-padia/q-lens">github.com/soham-padia/q-lens</a>), and the two interactive figures run on the saved results.</p>
+<h2 id="how-the-q-lens-works">How the Q-lens works</h2>
+<p>Picture the model’s output as a function of one number inside it: a curve (Figure 1). A straight-line tool lays a ruler against the curve at the current point. The ruler’s tilt is the slope, <em>J</em>. For a small push, the ruler predicts the change well. For a bigger push the curve pulls away from the ruler, and how fast it pulls away is its curvature. That is the bend, <em>Q</em>. Keeping both terms, <em>J</em>+<em>Q</em>, follows the curve for longer.</p>
+<p>A hidden state has thousands of numbers, not one, but the picture holds direction by direction. The Q-lens reads the bend through the same last step the J-lens uses, so it also gives a list of words: the words the bend pushes up.</p>
+<p>Two properties make it a lens rather than a guess. It is <strong>exact</strong>: we compute <em>Q</em> by nesting forward-mode differentiation, with no finite differences and without ever forming the full table of second derivatives. And it <strong>splits exactly</strong>: the bend of a stack of layers is a sum of one term per layer, and inside a layer one term per attention head and per neuron. In all 896 cases we checked, the pieces add back to the whole within 0.2%.</p>
+<figure class="wide img" id="fig1"><img src="figures/fig1_slope_and_bend.png" width="1110" height="489" loading="lazy" alt="A black curve with an orange dashed tangent line and a blue parabola. The parabola stays close to the curve for longer than the tangent."><figcaption>Figure 1. A straight-line reading follows the tangent (orange). Adding the bend gives the blue curve, which stays with the model’s real response (black) for longer.</figcaption></figure>
+<h2 id="each-layer-is-nearly-straight-many-layers-together-bend">Each layer is nearly straight. Many layers together bend.</h2>
+<p>Near the output, the straight line holds: few layers are left, and each bends little. There, adding the bend cuts the error of the straight-line prediction 7- to 11-fold (Figure 2).</p>
+<p>Further back, the bend grows relative to the slope with the number of layers a push passes through (Figure 3). For a push that starts at a given layer, it grows about as the square root of that number or slower. That is what you would expect if each layer added its own small bend, independent of the others.</p>
+<p>The cloud in Figure 3 rises faster than that, for a simple reason. It pools every starting layer, only pushes that start early can travel far, and early layers bend more. Over a single layer of Qwen3.8-27B, the bend is 2.2 times the slope for a push at layer 8 but 0.36 times at layer 56, and 2.2 × √55 is about 16, near the top of the cloud. The lines in the figure are exponential fits, about 5% per layer. Fitted within each starting layer, a power law does as well or better, and our data do not settle which form the growth takes.</p>
+<p>Far from the output, neither the slope nor the bend predicts what the model does.</p>
+<p>So a straight-line reading taken many layers before the output reads less of what the model does with it. We see the growth in four Qwen models, in Llama-3.1-8B and over the training of OLMo-2-1B. Its pace differs between model families, and its exact form is not settled. Models that run one stack of layers several times (looped models) bend 4 to 6 times less after 48 layers.</p>
+<figure class="wide img" id="fig2"><img src="figures/fig2_error_near_output.png" width="1249" height="535" loading="lazy" alt="Error of the straight-line prediction (orange) and of slope plus bend (blue) against the number of layers to the output, on a log scale."><figcaption>Figure 2. Near the output, adding the bend cuts the straight-line error 7- to 11-fold. Far from it, neither term predicts the change.</figcaption></figure>
+<figure class="wide img" id="fig3"><img src="figures/fig3_bend_grows_with_depth.png" width="1279" height="595" loading="lazy" alt="Ratio of bend to slope against the number of layers traversed, for four Qwen models, rising with depth."><figcaption>Figure 3. The bend, measured against the slope, grows with the number of layers a push passes through. Each marker is one pair of starting and reading layers; the lines are exponential fits pooled over starting layers. For a push from one starting layer, the growth is about the square root of the distance or slower.</figcaption></figure>
+<h2 id="the-slope-sees-the-country-the-bend-sees-the-answer">The slope sees the country. The bend sees the answer.</h2>
+<p>Back to the croissants. Following Gurnee et al., we swap one country for another inside Qwen3.8-27B: we write the hidden state in coordinates along the J-lens directions of, say, France and China, and exchange the two. We ran 147 such swaps among eight countries, with three questions about the hidden country: its capital, its continent and its language. The prompt never names the country.</p>
+<p>At the swap, we read both terms. The slope’s top word is usually the country we put in, “China”, or a neighbour of it. That is an input to the next step. The bend’s top words are, far more often, the answer the model computes from it: “Beijing”.</p>
+<p>At layer 40, the new answer is among the top four words:</p>
+<div class="tbl"><table><thead><tr><th>Question about the country</th><th class="q">Bend (½Q)</th><th class="j">Slope (J)</th></tr></thead><tbody><tr><td>Its capital</td><td>65% of swaps</td><td>20%</td></tr><tr><td>Its continent</td><td>76%</td><td>43%</td></tr><tr><td>Its language</td><td>82%</td><td>73%</td></tr></tbody></table></div>
+<p>The gap is largest when the answer is a different word from the country (Beijing is not China) and smallest when the two nearly match (Chinese, China).</p>
+<figure class="wide live" id="swap-explorer"><iframe src="swap-explorer/index.html" title="Interactive: pick a country swap and a layer; three cards show the top words of the slope, of the bend, and of the model itself." height="900" loading="lazy"></iframe><figcaption>Try it. Pick a swap and slide through the layers. Orange: the slope’s top words. Blue: the bend’s. Ink: what the model says when the state is pushed for real. A dark chip is the new answer.</figcaption></figure>
+<p>Is the bend’s list just luck? You can check it against the model itself: the third card pushes the state for real and shows what the model says. And the bend is largest exactly where the model does the two-step work. Swap directions are 4 to 7 times as curved as random pushes of the same size, and their layer terms reinforce one another instead of cancelling.</p>
+<p>The bend also says how hard a swap must push. From derivatives taken before any push, <em>J</em>+<em>Q</em> predicts the strength at which the answer flips within a median factor of 1.64, against 3.85 for the slope alone, and it is closer in 95% of cases.</p>
+<p><strong>Limits, as measured.</strong> The bend’s lead holds in a band of middle layers. Near the ends, the slope can do as well or better: for languages at layer 56, the slope has the answer in its top four in 68% of swaps and the bend in 39%. A slope rescaled once per layer, fitted on swaps already run, predicts the flip strength better than <em>J</em>+<em>Q</em>. And all of this is one model, one lens and one kind of swap.</p>
+<h2 id="behind-the-models-own-step-which-lines-made-it-together">Behind the model’s own step: which lines made it, together</h2>
+<p>A swap is an intervention: we put China in. The question the lens is built for runs the other way. Take the model’s own run, change nothing, and ask: is something behind this step, and what?</p>
+<p>We asked it of a Lean theorem prover, Goedel-Prover-V2-8B, reading a file from Mathlib or a passage of prose from FineWeb-Edu. The target is the word the model itself writes next. For every pair of earlier lines, the exact question is what happens when both lines are removed, compared with removing each one alone. (Removed means the lines’ hidden states are set to their average, at one layer.) If removing both hurts more than the two single removals add up to, the model <strong>needs both</strong>. If it hurts less, <strong>either one is enough</strong>. The lens reads the same thing as the bend, averaged along the path of removing the two lines.</p>
+<figure class="wide live" id="what-made-this-step"><iframe src="what-made-this-step/index.html" title="Interactive: a Lean file or a prose passage with the model&#x27;s next word at the end; arcs join the pairs of lines that produced it together, blue for needs both and orange for either one." height="980" loading="lazy"></iframe><figcaption>Try it. Arcs join the lines that made the model’s next word together: blue, needs both; orange, either one is enough. The side panel compares the text with a random version of itself. Switch between proofs and prose, and between early, middle and late layers.</figcaption></figure>
+<p>In the default example, four lines of a Mathlib file end with <code>by cat_disch</code>. At the next definition the model writes <code>cat</code>, with 98% probability. The lens’s strongest pairs join those lines with each other and with the line being written, and all of them are “needs both”: the model copies the pattern from the lines together.</p>
+<p><strong>Is something there?</strong> Each text gets a random version: the same last line, with the earlier lines taken from other files. If the lens finds a strong pair in the real text and not in its random version, something is there. At the late layer, the real text beats its random version in 15 of 16 proofs and 16 of 16 prose passages. Across the three depths we read, the separation is AUC 0.82 to 0.91 on proofs and 0.89 to 0.96 on prose.</p>
+<p><strong>Does the lens agree with removing the lines directly?</strong> At a late layer (29 of 36), it ranks the pairs as direct removal does: median rank correlation 0.93 on proofs and 0.94 on prose, with the sign of the top pair right in 16 of 16. The bend read at the state alone, without the average along the path, gets 0.37 to 0.54. At an early layer (11), the lens does not track removal (0.28), and the figure marks those cases with ✗.</p>
+<p>The bend also sets how far an edit to a proof must go to change the next tactic: within a median factor of 1.19, against 1.55 for the slope, and better than a rescaled slope.</p>
+<h2 id="isnt-this-just-attention">Isn’t this just attention?</h2>
+<p>Attention scores also point at earlier lines, and they come free with one run of the model. But attention shows where a head looks, not what the next word depends on. Each head’s attention adds up to 100%, so it always points somewhere, even at random text. It scores one token at a time and is never negative, so it cannot say “needs both” or “either one is enough”. And it covers one head at one layer, while the next word is made by everything after it.</p>
+<p>We tested it on the same 32 texts at the same layers. From the attention of the last position to each line, we built four pair scores and graded them exactly as the lens was graded (Figure 4). At the late layer:</p>
+<ul><li><strong>Ranking pairs.</strong> Attention’s best score reaches 0.48 on proofs and 0.49 on prose, against 0.93 and 0.94 for the lens. Its top pair is among the three strongest in 8 and 7 of 16 texts, against 15 and 15 for the lens.</li><li><strong>Is something there?</strong> Attention cannot tell a real text from its random version: AUC at most 0.32 on proofs and 0.58 on prose, where 0.5 is chance. On proofs, the random versions draw <em>more</em> attention to their earlier lines. The lens scores 0.91 and 0.89.</li></ul>
+<p>A simple first-order score does better than attention: rate each pair by how much each line matters on its own. It ranks pairs at 0.65 and 0.76, and on prose it tells real from random as well as the lens or better (AUC 0.95 against 0.89). At the early layer nothing tracks removal well, and on proofs attention’s ranking (0.61) is above the lens’s (0.49). We tested attention weights only, without weighting by what each head carries and without combining layers.</p>
+<figure class="wide chart" id="fig4" role="group" aria-label="Two bar charts. Ranking pairs: Q-lens 0.93 and 0.94, single removals 0.65 and 0.76, attention 0.48 and 0.49. Is something there: Q-lens 0.91 and 0.89, single removals 0.82 and 0.95, attention 0.32 and 0.58, with chance at 0.5."><div class="chart4"><p class="ct">Which lines act together: the lens against attention and single removals (Goedel-Prover-V2-8B, layer 29 of 36)</p><div class="legend"><span><i style="background:#2a78d6"></i>Q-lens</span><span><i style="background:#9aa0a8"></i>Single removals</span><span><i style="background:#5c6370"></i>Attention (best of 4)</span></div><div class="panels"><div class="panel"><p class="pt">Ranking pairs (rank correlation with direct removal)</p><svg viewBox="0 0 400 250" role="img" aria-label="Ranking pairs (rank correlation with direct removal)"><line x1="34" x2="392" y1="220.0" y2="220.0" stroke="#9F9584" stroke-width="1"/><text x="28" y="224.0" text-anchor="end" class="tick">0</text><line x1="34" x2="392" y1="168.5" y2="168.5" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="172.5" text-anchor="end" class="tick">0.25</text><line x1="34" x2="392" y1="117.0" y2="117.0" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="121.0" text-anchor="end" class="tick">0.5</text><line x1="34" x2="392" y1="65.5" y2="65.5" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="69.5" text-anchor="end" class="tick">0.75</text><line x1="34" x2="392" y1="14.0" y2="14.0" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="18.0" text-anchor="end" class="tick">1</text><rect x="72.5" y="28.4" width="30" height="191.6" fill="#2a78d6"><title>Proofs · Q-lens: 0.93</title></rect><text x="87.5" y="23.4" text-anchor="middle" class="val">0.93</text><rect x="108.5" y="86.1" width="30" height="133.9" fill="#9aa0a8"><title>Proofs · Single removals: 0.65</title></rect><text x="123.5" y="81.1" text-anchor="middle" class="val">0.65</text><rect x="144.5" y="121.1" width="30" height="98.9" fill="#5c6370"><title>Proofs · Attention (best of 4): 0.48</title></rect><text x="159.5" y="116.1" text-anchor="middle" class="val">0.48</text><text x="123.5" y="242" text-anchor="middle" class="grp">Proofs</text><rect x="251.5" y="26.4" width="30" height="193.6" fill="#2a78d6"><title>Prose · Q-lens: 0.94</title></rect><text x="266.5" y="21.4" text-anchor="middle" class="val">0.94</text><rect x="287.5" y="63.4" width="30" height="156.6" fill="#9aa0a8"><title>Prose · Single removals: 0.76</title></rect><text x="302.5" y="58.4" text-anchor="middle" class="val">0.76</text><rect x="323.5" y="119.1" width="30" height="100.9" fill="#5c6370"><title>Prose · Attention (best of 4): 0.49</title></rect><text x="338.5" y="114.1" text-anchor="middle" class="val">0.49</text><text x="302.5" y="242" text-anchor="middle" class="grp">Prose</text></svg></div><div class="panel"><p class="pt">Is something there? (AUC, real text vs its random version)</p><svg viewBox="0 0 400 250" role="img" aria-label="Is something there? (AUC, real text vs its random version)"><line x1="34" x2="392" y1="220.0" y2="220.0" stroke="#9F9584" stroke-width="1"/><text x="28" y="224.0" text-anchor="end" class="tick">0</text><line x1="34" x2="392" y1="168.5" y2="168.5" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="172.5" text-anchor="end" class="tick">0.25</text><line x1="34" x2="392" y1="117.0" y2="117.0" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="121.0" text-anchor="end" class="tick">0.5</text><line x1="34" x2="392" y1="65.5" y2="65.5" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="69.5" text-anchor="end" class="tick">0.75</text><line x1="34" x2="392" y1="14.0" y2="14.0" stroke="#E2DCCF" stroke-width="1"/><text x="28" y="18.0" text-anchor="end" class="tick">1</text><rect x="72.5" y="32.5" width="30" height="187.5" fill="#2a78d6"><title>Proofs · Q-lens: 0.91</title></rect><text x="87.5" y="27.5" text-anchor="middle" class="val">0.91</text><rect x="108.5" y="51.1" width="30" height="168.9" fill="#9aa0a8"><title>Proofs · Single removals: 0.82</title></rect><text x="123.5" y="46.1" text-anchor="middle" class="val">0.82</text><rect x="144.5" y="154.1" width="30" height="65.9" fill="#5c6370"><title>Proofs · Attention (best of 4): 0.32</title></rect><text x="159.5" y="149.1" text-anchor="middle" class="val">0.32</text><text x="123.5" y="242" text-anchor="middle" class="grp">Proofs</text><rect x="251.5" y="36.7" width="30" height="183.3" fill="#2a78d6"><title>Prose · Q-lens: 0.89</title></rect><text x="266.5" y="31.7" text-anchor="middle" class="val">0.89</text><rect x="287.5" y="24.3" width="30" height="195.7" fill="#9aa0a8"><title>Prose · Single removals: 0.95</title></rect><text x="302.5" y="19.3" text-anchor="middle" class="val">0.95</text><rect x="323.5" y="100.5" width="30" height="119.5" fill="#5c6370"><title>Prose · Attention (best of 4): 0.58</title></rect><text x="338.5" y="95.5" text-anchor="middle" class="val">0.58</text><text x="302.5" y="242" text-anchor="middle" class="grp">Prose</text><line x1="34" x2="392" y1="117.0" y2="117.0" stroke="#1D3344" stroke-width="1.2" stroke-dasharray="5 4"/><text x="392" y="112.0" text-anchor="end" class="ref">chance</text></svg></div></div><p class="note">16 Mathlib proofs and 16 FineWeb-Edu prose passages. Attention = the best of four attention pair scores for each metric (product or minimum of the last position’s attention to each line, at the first layer reading the removed lines or averaged over all later layers). Single removals = |effect of removing line i alone| x |effect of removing line j alone|. Ranking = median per-text rank correlation with the exact pair effect (sizes only, so that unsigned scores are not penalised). Detection = AUC for telling each real text from its random version (same last line, earlier lines from other files); 0.5 is chance.</p></div><figcaption>Figure 4. At the late layer, the lens ranks line pairs as direct removal does and tells real text from its random version. Attention does neither. Scoring each line on its own sits in between.</figcaption></figure>
+<p><strong>Limits, as measured.</strong> For this map alone, removing lines directly is the reference, and it costs less than the lens’s average along the path. Read as a list of words, the bend does not name the next tactic. All of this is one 8B prover and its next word: it says nothing about whether proofs succeed, and we have not measured whether the maps help a person understand a proof. What only the bend can add is <em>where inside the model</em> two lines meet, its exact split over layers, heads and neurons. That is the next experiment.</p>
+<h2 id="a-warning-light-for-straight-line-estimates">A warning light for straight-line estimates</h2>
+<p>Attribution patching estimates the effect of patching one part of a model as slope times change. Where the bend is large next to the slope, that estimate is likely wrong: the ratio |½Q| / |J| flags the wrong ones with AUC 0.96 to 0.98 (Qwen3-8B). If you need accurate effects, though, patching the parts with the largest estimates directly costs less and is more accurate. The ratio tells you which estimates not to trust.</p>
+<h2 id="the-bend-has-no-single-home">The bend has no single home</h2>
+<p>Because the split is exact, we can ask where the bend lives. On random pushes into Qwen3.8-27B at layer 8, the largest single layer carries 15% of the bend, so 85% is left (Figure 5). The largest attention head carries 4% and the largest neuron 1.9%. An even split would give each of the 55 layers 1.8%, so the bend is concentrated, but no piece comes close to the whole. The layer terms largely cancel: laid end to end, they are 5.6 times as long as their sum.</p>
+<p>Concept swaps differ. They are more curved, their layer terms reinforce, and single neurons carry several times more of the bend. Even so, the part that decides a swap spans over 40% of the layers after it. A search for “the nonlinear circuit” in one place will fail. That is a finding about the model, not a gap in the method.</p>
+<figure class="wide img" id="fig5"><img src="figures/fig5_no_single_home.png" width="1344" height="620" loading="lazy" alt="The largest share of the bend carried by any single layer, part of a layer, attention head or neuron, all well below half."><figcaption>Figure 5. No single layer, head or neuron carries most of the bend.</figcaption></figure>
+<h2 id="what-the-q-lens-does-not-do">What the Q-lens does not do</h2>
+<ul><li><strong>It is not a lower-cost estimator.</strong> A slope rescaled per layer predicts swap strengths better. Patching the largest attribution-patching estimates costs less and is more accurate. The average along a removal path costs more than the removal.</li><li><strong>It does not work at every depth.</strong> Far from the output, no low-order term predicts the model. On the prover, the line map does not track removal at the early layer.</li><li><strong>It does not improve the J-lens’s own reading.</strong> Adding the bend to a lens readout of a whole hidden state does not help.</li><li><strong>Its coverage is narrow.</strong> Swaps: one model, one lens, one kind of swap. Exact splits: Qwen models only. Proofs: one 8B prover. Gemma-4-31B failed our derivative check, so we report nothing about it.</li><li><strong>It reads a “what if”.</strong> The lens asks how the output would change along a push or a removal. It does not change the model’s run, but it is not a passive record of activity either.</li></ul>
+<h2 id="whats-next">What’s next</h2>
+<p>The test that would settle it is anatomy. For a pair of lines the model needs together, split the bend exactly over layers, heads and neurons, remove the parts it names, and check that the joint effect disappears while removing as many random parts does not. The same test applies to swaps: name the parts that turn China into Beijing, remove them, and the answer should go back to the country. A pass would turn “the bend explains” into “the bend finds the mechanism”. After that, larger models.</p>
+<footer class="credits">
+<h2 id="credits">Credits</h2>
+<p>The J-lens and the country-swap setup are from Gurnee et al. (2026). Proof text from Mathlib (Apache 2.0); prose from FineWeb-Edu (ODC-By). Models: Qwen3.8-27B, Qwen3-8B, Llama-3.1-8B, OLMo-2-1B and Goedel-Prover-V2-8B.</p>
+<p>The authors acknowledge the MGHPCC AI Computing Resource (AICR), with support from the Commonwealth of Massachusetts and the AICR participating institutions, for providing AI and high-performance computing resources used in the results reported in this publication.</p>
+</footer>
+</article>
+</main>
+<script>
+// Each interactive figure is a same-origin page: size its frame to its content, so it never scrolls inside.
+document.querySelectorAll("figure.live iframe").forEach(function (f) {
+  f.addEventListener("load", function () {
+    try {
+      var d = f.contentDocument, b = d && d.body;
+      if (!b) return;
+      var fit = function () { var h = Math.ceil(b.getBoundingClientRect().height); if (h > 50) f.style.height = h + "px"; };
+      new ResizeObserver(fit).observe(b); fit();
+    } catch (e) { /* keep the given height, and let it scroll */ }
+  });
+});
+// The contents mark the section being read.
+(function () {
+  var links = [].slice.call(document.querySelectorAll(".toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function mark() {
+    var cur = -1;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) cur = i; });
+    links.forEach(function (a, i) { a.setAttribute("aria-current", i === cur ? "true" : "false"); });
+  }
+  addEventListener("scroll", mark, { passive: true }); mark();
+})();
+</script>
+</body>
+</html>

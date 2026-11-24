@@ -68,7 +68,7 @@ export const TopBar = ({ onPrint = false, current }) => (
     <a className="name" href="/">Soham Padia</a>
     <span className="n-top-links">
       <Link to="/blog" aria-current={current === 'notes' ? 'page' : undefined}>Notes</Link>
-      <a href="/lab/glu-gates/">Lab</a>
+      <a href="/lab/">Lab</a>
       <a href="mailto:padia.so@northeastern.edu">Email</a>
       <a href="https://github.com/soham-padia">GitHub</a>
       <a href="https://linkedin.com/in/soham-padia">LinkedIn</a>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Embedded in /research/q-lens/ as a figure. Restyled to the site; behaviour and data are the author's. -->
+<title>Q-Lens Swap Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one headline, one control row, three big readings, a layer grid, three small charts. Few words. */
+:root {
+  --bg: #F3F0E8; --surface: #F9F7F2; --ink: #1D3344; --ink-2: #4E6575; --ink-3: #6B7E8A;
+  --line: #DCD5C6; --grid: #E6E0D3; --axis: #C9C1B0; --band: #E4E8EC;
+  --j: #eb6834; --q: #2a78d6; --hi-bg: #1D3344; --hi-fg: #F9F7F2;
+  --f-display: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-body: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+html { font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--f-body); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 6px 10px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 26px; }
+h1, h2 { font-family: var(--f-display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.05rem; }
+p { margin: 0; }
+.mute { color: var(--ink-3); font-size: 0.85rem; }
+.mark-j { box-shadow: inset 0 -4px 0 var(--j); } .mark-q { box-shadow: inset 0 -4px 0 var(--q); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button, .play { font: 500 0.88rem/1 var(--f-body); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--hi-bg); color: var(--hi-fg); border-color: var(--hi-bg); }
+select { font: 0.92rem var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 8px 10px; max-width: 100%; }
+.slider { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-width: 0; }
+.slider input { flex: 1; min-width: 0; accent-color: var(--q); }
+.slider output { font: 600 0.95rem var(--f-mono); min-width: 6.5ch; }
+button:focus-visible, select:focus-visible, input:focus-visible, th:focus-visible { outline: 2px solid var(--q); outline-offset: 2px; }
+
+.prompt { font: 1rem/1.5 var(--f-mono); overflow-wrap: anywhere; }
+.prompt .blank { color: var(--ink-3); }
+.swapline { font-size: 0.95rem; color: var(--ink-2); }
+.swapline b { color: var(--ink); }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 10px; min-width: 0; border-top: 4px solid var(--c); }
+.card.j { --c: var(--j); } .card.q { --c: var(--q); } .card.a { --c: var(--ink); }
+.card .name { font: 600 0.95rem var(--f-display); }
+.card .name span { font: 400 0.8rem var(--f-body); color: var(--ink-3); margin-left: 6px; }
+.big { font: 600 clamp(1.6rem, 3.2vw, 2.1rem)/1.1 var(--f-display); white-space: pre; overflow: hidden; text-overflow: ellipsis; padding: 6px 10px; border-radius: 8px; justify-self: start; max-width: 100%; border: 2px solid transparent; }
+.big.new { background: var(--hi-bg); color: var(--hi-fg); }
+.big.tgt { border: 2px dashed var(--ink-2); }
+.rest { display: flex; flex-wrap: wrap; gap: 5px; }
+.rank { font-size: 0.85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rank b { color: var(--ink); }
+.tok { font: 0.82rem/1 var(--f-mono); padding: 5px 7px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); white-space: pre; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tok.new { background: var(--hi-bg); color: var(--hi-fg); border-color: var(--hi-bg); }
+.tok.tgt { border: 1.5px dashed var(--ink-2); }
+.key { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-2); align-items: center; }
+
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+thead th { font: 500 0.78rem var(--f-mono); color: var(--ink-3); cursor: pointer; }
+tbody th { font: 600 0.82rem var(--f-display); position: sticky; left: 0; background: var(--surface); }
+tbody th i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+td { cursor: pointer; }
+.cur { background: var(--band); }
+td .tok { font-size: 0.78rem; padding: 4px 6px; }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 12px 4px; position: relative; min-width: 0; }
+.chart .t { font: 600 0.9rem var(--f-display); }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart svg text { font: 10.5px var(--f-body); fill: var(--ink-3); }
+.chart svg text.dl { font-weight: 600; fill: var(--ink-2); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--hi-bg); color: var(--hi-fg); font-size: 0.78rem; padding: 5px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -115%); }
+.legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+section { display: grid; gap: 10px; }
+footer { font-size: 0.8rem; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+.err { color: var(--j); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Swap a country inside the model. The <span class="mark-j">slope</span> sees the country. The <span class="mark-q">bend</span> sees the answer.</h1>
+
+  <div class="controls">
+    <div class="seg" id="func" role="group" aria-label="Question"></div>
+    <select id="swap" aria-label="Swap"></select>
+    <div class="slider">
+      <button type="button" class="play" id="play">▶ Play</button>
+      <input type="range" id="layer" min="16" max="56" step="4" value="40" aria-label="Layer">
+      <output id="layerOut" for="layer">Layer 40</output>
+    </div>
+  </div>
+
+  <section>
+    <p class="prompt" id="prompt">Loading…</p>
+    <p class="swapline" id="swapline"></p>
+  </section>
+
+  <div class="cards">
+    <div class="card j"><div class="name">Slope <span>straight-line reading (J)</span></div><div class="big" id="bJ"></div><div class="rest" id="tJ"></div><div class="rank" id="rJ"></div></div>
+    <div class="card q"><div class="name">Bend <span>what the line misses (½Q)</span></div><div class="big" id="bQ"></div><div class="rest" id="tQ"></div><div class="rank" id="rQ"></div></div>
+    <div class="card a"><div class="name">Model <span>what it really outputs</span></div><div class="big" id="bA"></div><div class="rest" id="tA"></div><div class="rank" id="rA"></div></div>
+  </div>
+  <div class="key"><span><span class="tok new">Beijing</span> right answer</span><span><span class="tok tgt">China</span> country put in</span></div>
+
+  <section>
+    <h2>Through the layers</h2>
+    <div class="scroll"><table><thead id="gh"></thead><tbody id="gb"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>All 147 swaps: how often the answer is in the top 4</h2>
+    <div class="legend"><span><i style="background:var(--q)"></i>Bend</span><span><i style="background:var(--j)"></i>Slope</span></div>
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <footer>Qwen3.8-27B. The bend wins in the middle layers; near the ends the slope can do as well. From the Q-lens study by Soham H. Padia (2026) · <a href="https://github.com/soham-padia/q-lens" target="_blank" rel="noopener">code</a></footer>
+</div>
+
+<script>
+(function () {
+  const FUNCS = [["capital", "Capital"], ["continent", "Continent"], ["language", "Language"]];
+  const S = { func: "capital", key: "France|China", L: 40 };
+  let D = null, timer = null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const word = (t) => esc(t.trim().replace(/\n/g, "⏎")) || "␣";
+  const chip = ([t, f]) => `<span class="tok ${f}">${word(t)}</span>`;
+  const keyOf = (s) => s.src + "|" + s.tgt;
+  const cur = () => D.swaps.find((s) => s.func === S.func && keyOf(s) === S.key);
+  const rankTxt = (n) => "#" + n.toLocaleString("en-US");
+
+  function controls() {
+    $("func").innerHTML = FUNCS.map(([f, n]) => `<button type="button" id="func-${f}" data-f="${f}">${n}</button>`).join("");
+    $("func").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.func = b.dataset.f; render(); } };
+    $("swap").onchange = (e) => { S.key = e.target.value; render(); };
+    $("layer").oninput = (e) => { stop(); S.L = +e.target.value; render(); };
+    $("play").onclick = () => {
+      if (timer) { stop(); return; }
+      if (S.L >= 56) S.L = 16;
+      $("play").textContent = "❚❚ Pause"; render();
+      timer = setInterval(() => { if (S.L >= 56) { stop(); return; } S.L += 4; render(); }, 1000);
+    };
+  }
+  function stop() { if (timer) clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+
+  function render() {
+    document.querySelectorAll("#func button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === S.func));
+    const list = D.swaps.filter((s) => s.func === S.func);
+    if (!list.some((s) => keyOf(s) === S.key)) S.key = keyOf(list[0]);
+    $("swap").innerHTML = list.map((s) => `<option value="${esc(keyOf(s))}"${keyOf(s) === S.key ? " selected" : ""}>${esc(s.src)} → ${esc(s.tgt)}</option>`).join("");
+    $("layer").value = S.L; $("layerOut").textContent = "Layer " + S.L;
+    const s = cur(), r = s.L[String(S.L)];
+    $("prompt").innerHTML = esc(s.prompt) + ` <span class="blank">___</span>`;
+    $("swapline").innerHTML = `Normally the model says <b>${esc(s.old)}</b>. At layer ${S.L} we change <b>${esc(s.src)}</b> to <b>${esc(s.tgt)}</b>. Right answer now: <b>${esc(s.new)}</b>.`;
+    for (const [k, rk] of [["J", "rJ"], ["Q", "rQ"], ["A", "rA"]]) {
+      const top = r[k][0];
+      const b = $("b" + k); b.className = "big " + top[1]; b.innerHTML = word(top[0]);
+      $("t" + k).innerHTML = r[k].slice(1, 5).map(chip).join("");
+      $(rk).innerHTML = `${esc(s.new)} is <b>${rankTxt(r[rk])}</b>`;
+    }
+    grid(s); charts();
+  }
+
+  function grid(s) {
+    $("gh").innerHTML = `<tr><th></th>${D.layers.map((l) => `<th tabindex="0" data-l="${l}" class="${l === S.L ? "cur" : ""}">L${l}</th>`).join("")}</tr>`;
+    const rows = [["J", "Slope", "var(--j)"], ["Q", "Bend", "var(--q)"], ["A", "Model", "var(--ink)"]];
+    $("gb").innerHTML = rows.map(([k, n, c]) => `<tr><th style="--c:${c}"><i></i>${n}</th>${D.layers.map((l) => {
+      const r = s.L[String(l)]; return `<td data-l="${l}" class="${l === S.L ? "cur" : ""}">${r ? chip(r[k][0]) : ""}</td>`; }).join("")}</tr>`).join("");
+  }
+  const pick = (e) => { const c = e.target.closest("[data-l]"); if (c) { stop(); S.L = +c.dataset.l; render(); } };
+  document.querySelector(".scroll").addEventListener("click", pick);
+  document.querySelector(".scroll").addEventListener("keydown", (e) => { if (e.key === "Enter") pick(e); });
+
+  function charts() {
+    const W = 300, H = 150, pl = 30, pr = 8, pt = 12, pb = 22;
+    const L0 = D.layers[0], L1 = D.layers[D.layers.length - 1];
+    const x = (l) => pl + (l - L0) / (L1 - L0) * (W - pl - pr);
+    const y = (v) => pt + (1 - v / 100) * (H - pt - pb);
+    const step = x(D.layers[1]) - x(L0);
+    $("charts").innerHTML = FUNCS.map(([f, name]) => {
+      const R = D.rates[f];
+      let g = `<rect x="${(x(S.L) - step / 2).toFixed(1)}" y="${pt}" width="${step.toFixed(1)}" height="${H - pt - pb}" fill="var(--band)"/>`;
+      for (const v of [0, 50, 100]) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "var(--grid)" : "var(--axis)"}"/><text x="${pl - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}%</text>`;
+      for (const l of D.layers) if ((l - L0) % 8 === 0) g += `<text x="${x(l)}" y="${H - 6}" text-anchor="middle">L${l}</text>`;
+      for (const [k, c] of [["j4", "var(--j)"], ["q4", "var(--q)"]]) {
+        g += `<polyline points="${D.layers.map((l) => `${x(l).toFixed(1)},${y(R[l][k]).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+        for (const l of D.layers) g += `<circle cx="${x(l).toFixed(1)}" cy="${y(R[l][k]).toFixed(1)}" r="${l === S.L ? 4.5 : 3}" fill="${c}" stroke="var(--surface)" stroke-width="2"/>`;
+      }
+      const a = R[40], up = a.q4 >= a.j4;
+      g += `<text class="dl" x="${x(40)}" y="${y(a.q4) + (up ? -9 : 15)}" text-anchor="middle">${a.q4}%</text><text class="dl" x="${x(40)}" y="${y(a.j4) + (up ? 15 : -9)}" text-anchor="middle">${a.j4}%</text>`;
+      for (const l of D.layers) g += `<rect class="hit" data-l="${l}" data-f="${f}" x="${(x(l) - step / 2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
+      return `<div class="chart"><div class="t">${name}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}: bend and slope by layer">${g}</svg><div class="tip" hidden></div></div>`;
+    }).join("");
+    document.querySelectorAll(".chart").forEach((el) => {
+      const tip = el.querySelector(".tip"), svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", (e) => {
+        const h = e.target.closest(".hit"); if (!h) { tip.hidden = true; return; }
+        const r = D.rates[h.dataset.f][h.dataset.l], bb = svg.getBoundingClientRect(), eb = el.getBoundingClientRect();
+        tip.textContent = `L${h.dataset.l} · bend ${r.q4}% · slope ${r.j4}%`;
+        tip.style.left = (bb.left - eb.left + (+h.getAttribute("x") + step / 2) / W * bb.width) + "px";
+        tip.style.top = (bb.top - eb.top + Math.min(y(r.q4), y(r.j4)) / H * bb.height) + "px";
+        tip.hidden = false;
+      });
+      svg.addEventListener("mouseleave", () => { tip.hidden = true; });
+      svg.addEventListener("click", (e) => { const h = e.target.closest(".hit"); if (h) { stop(); S.L = +h.dataset.l; S.func = h.dataset.f; render(); } });
+    });
+  }
+
+  fetch("swaps.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    D = d;
+    try { controls(); render(); }
+    catch (err) { console.error(err); $("prompt").innerHTML = '<span class="err">This view could not be drawn. Pick another swap.</span>'; }
+  }).catch((err) => { console.error(err); $("prompt").innerHTML = '<span class="err">The data did not load. Reload the page.</span>'; });
+})();
+</script>
+</body>
+</html>
